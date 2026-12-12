@@ -1,0 +1,163 @@
+openapi: 3.0.3
+info:
+  title: Examination Management Portal (EMP) API
+  description: Read-only JSON API endpoints for courses, examinations, examiners, students, slots, and bookings.
+  version: 1.0.0
+
+servers:
+  - url: http://127.0.0.1:5000/api
+    description: Local Flask development server
+
+paths:
+  /courses:
+    get:
+      summary: List all courses
+      description: Returns all courses ordered by course_code.
+      responses:
+        '200':
+          description: Successful response containing courses.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  courses:
+                    type: array
+                    items:
+                      type: object
+
+  /examinations:
+    get:
+      summary: List all examinations
+      description: Returns examinations ordered by descending ID, optionally filtered by status.
+      parameters:
+        - name: status
+          in: query
+          required: false
+          description: Filter examinations by status.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful response containing examinations.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  examinations:
+                    type: array
+                    items:
+                      type: object
+
+  /examinations/{exam_id}:
+    get:
+      summary: Get examination details
+      description: Returns a single examination along with its rubrics and slots.
+      parameters:
+        - name: exam_id
+          in: path
+          required: true
+          description: ID of the examination.
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Examination details with rubrics and slots.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  rubrics:
+                    type: array
+                    items:
+                      type: object
+                  slots:
+                    type: array
+                    items:
+                      type: object
+        '404':
+          description: Examination not found.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Examination not found
+
+  /examiners:
+    get:
+      summary: List all examiners
+      description: Returns all users with role "examiner".
+      responses:
+        '200':
+          description: Successful response containing examiners.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  examiners:
+                    type: array
+                    items:
+                      type: object
+
+  /students:
+    get:
+      summary: List all students
+      description: Returns all users with role "student".
+      responses:
+        '200':
+          description: Successful response containing students.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  students:
+                    type: array
+                    items:
+                      type: object
+
+  /slots:
+    get:
+      summary: List all examination slots
+      description: Returns examination slots ordered by date ascending, optionally filtered by exam_id.
+      parameters:
+        - name: exam_id
+          in: query
+          required: false
+          description: Filter slots by examination ID.
+          schema:type: integer
+      responses:
+        '200':
+          description: Successful response containing slots.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  slots:
+                    type: array
+                    items:
+                      type: object
+
+  /bookings:
+    get:
+      summary: List all bookings
+      description: Returns bookings ordered by booking_date descending, optionally filtered by student_id.
+      parameters:
+        - name: student_id
+          in: query
+          required: false
+          description: Filter bookings by student ID.
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successful response containing bookings.
+          content:
+            application/json:
