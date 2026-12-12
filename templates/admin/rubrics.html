@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Rubrics - {{ exam.exam_name }} | Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-0">Examination Rubrics</h1>
+    <p class="text-muted small mb-0">
+      {{ exam.exam_name }} ({{ exam.course.course_code }}) &middot; Max Marks: {{ exam.max_marks }}
+    </p>
+  </div>
+  <a href="{{ url_for('admin.examinations') }}" class="btn btn-outline-secondary btn-sm">Back to Examinations</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header">Add Rubric Criterion</div>
+      <div class="card-body">
+        <form method="POST">
+          <div class="mb-3">
+            <label for="criterion_name" class="form-label">Criterion Name *</label>
+            <input type="text" class="form-control" id="criterion_name" name="criterion_name" required placeholder="e.g., Code Quality">
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label for="max_marks" class="form-label">Max Marks *</label>
+              <input type="number" step="0.5" min="0.5" class="form-control" id="max_marks" name="max_marks" required>
+            </div>
+            <div class="col-6">
+              <label for="weightage" class="form-label">Weightage (%)</label>
+              <input type="number" step="0.5" min="0" max="100" class="form-control" id="weightage" name="weightage" value="0">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="description" class="form-label">Description</label>
+            <textarea class="form-control" id="description" name="description" rows="2" placeholder="What examiners should look for..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Add Criterion</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Configured Criteria ({{ exam.rubrics|length }})</span>
+        <span class="small text-muted">
+          Total Marks: <strong>{{ total_rubric_marks }}</strong> / {{ exam.max_marks }}
+          &middot; Weightage: <strong>{{ total_weightage }}%</strong>
+        </span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Criterion</th>
+              <th>Max Marks</th>
+              <th>Weightage</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in exam.rubrics %}
+            <tr>
+              <td>
+                <div class="fw-semibold">{{ r.criterion_name }}</div>
+                <div class="small text-muted">{{ r.description or '-' }}</div>
+              </td>
+              <td>{{ r.max_marks }}</td>
+              <td>{{ r.weightage }}%</td>
+              <td class="text-end">
+                <form method="POST" action="{{ url_for('admin.delete_rubric', rubric_id=r.id) }}">
+                  <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-center text-muted py-4">No rubric criteria added yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

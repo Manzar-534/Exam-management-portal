@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Examiners | Admin{% endblock %}
+
+{% block content %}
+<h1 class="h3 fw-bold mb-4">Examiner Management</h1>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header">Add New Examiner</div>
+      <div class="card-body">
+        <form method="POST">
+          <div class="mb-3">
+            <label for="full_name" class="form-label">Full Name *</label>
+            <input type="text" class="form-control" id="full_name" name="full_name" required>
+          </div>
+          <div class="mb-3">
+            <label for="email" class="form-label">Email Address *</label>
+            <input type="email" class="form-control" id="email" name="email" required>
+          </div>
+          <div class="mb-3">
+            <label for="password" class="form-label">Temporary Password *</label>
+            <input type="password" class="form-control" id="password" name="password" minlength="6" required>
+          </div>
+          <div class="mb-3">
+            <label for="department" class="form-label">Department</label>
+            <input type="text" class="form-control" id="department" name="department">
+          </div>
+          <div class="mb-3">
+            <label for="contact_details" class="form-label">Contact Details</label>
+            <input type="text" class="form-control" id="contact_details" name="contact_details">
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Add &amp; Approve Examiner</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header">Registered Examiners ({{ examiners|length }})</div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Examiner</th>
+              <th>Department &amp; Contact</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ex in examiners %}
+            <tr>
+              <td>#{{ ex.id }}</td>
+              <td>
+                <div class="fw-semibold">{{ ex.full_name }}</div>
+                <div class="small text-muted">{{ ex.email }}</div>
+              </td>
+              <td class="small">
+                <div>{{ ex.department or '-' }}</div>
+                <div class="text-muted">{{ ex.contact_details or '-' }}</div>
+              </td>
+              <td>
+                {% if ex.status == 'Approved' %}
+                  <span class="badge text-bg-success">Approved</span>
+                {% elif ex.status == 'Pending' %}
+                  <span class="badge text-bg-warning">Pending</span>
+                {% else %}
+                  <span class="badge text-bg-danger">Deactivated</span>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                {% if ex.status != 'Approved' %}
+                  <form method="POST" action="{{ url_for('admin.update_examiner_status', user_id=ex.id) }}" class="d-inline">
+                    <input type="hidden" name="status" value="Approved">
+                    <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                  </form>
+                {% endif %}
+                {% if ex.status != 'Deactivated' %}
+                  <form method="POST" action="{{ url_for('admin.update_examiner_status', user_id=ex.id) }}" class="d-inline">
+                    <input type="hidden" name="status" value="Deactivated">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Deactivate</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-center text-muted py-4">No examiners found.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}My Bookings &amp; History | Student{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-0">My Bookings &amp; Examination Schedule</h1>
+    <p class="text-muted small mb-0">Complete history of your booked, cancelled, and completed examination slots.</p>
+  </div>
+  <a href="{{ url_for('student.examinations') }}" class="btn btn-primary btn-sm">Book Another Exam</a>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Booking ID</th>
+          <th>Examination &amp; Course</th>
+          <th>Schedule &amp; Venue</th>
+          <th>Examiner</th>
+          <th>Booked On</th>
+          <th>Status</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in bookings %}
+        <tr>
+          <td>#{{ b.id }}</td>
+          <td>
+            <div class="fw-semibold">{{ b.examination.exam_name }}</div>
+            <div class="small text-muted">{{ b.examination.course.course_code }} &middot; {{ b.examination.exam_type }}</div>
+          </td>
+          <td class="small">
+            <div>{{ b.slot.date }} &middot; {{ b.slot.start_time.strftime('%H:%M') }} - {{ b.slot.end_time.strftime('%H:%M') }}</div>
+            <div class="text-muted">{{ b.slot.venue }}</div>
+          </td>
+          <td class="small">{{ b.slot.examiner.full_name }}</td>
+          <td class="small text-muted">{{ b.booking_date.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>
+            <span class="badge {% if b.status == 'Completed' %}text-bg-success{% elif b.status == 'Booked' %}text-bg-primary{% else %}text-bg-secondary{% endif %}">
+              {{ b.status }}
+            </span>
+          </td>
+          <td class="text-end">
+            {% if cancellable.get(b.id) %}
+              <form method="POST" action="{{ url_for('student.cancel_booking', booking_id=b.id) }}">
+                <button type="submit" class="btn btn-sm btn-outline-danger">Cancel Booking</button>
+              </form>
+            {% elif b.status == 'Completed' and b.examination.results_published %}
+              <a href="{{ url_for('student.scorecard', booking_id=b.id) }}" class="btn btn-sm btn-outline-success">Scorecard</a>
+            {% else %}
+              <span class="small text-muted">-</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-4">You have no bookings yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

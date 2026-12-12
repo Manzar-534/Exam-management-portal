@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit Examination' if exam else 'Create Examination' }} | Admin{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <div class="card">
+      <div class="card-header">{{ 'Edit Examination' if exam else 'Create New Examination' }}</div>
+      <div class="card-body">
+        <form method="POST">
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label for="course_id" class="form-label">Course *</label>
+              {% set sel_course = exam.course_id if exam else (defaults.get('course_id')|int if defaults.get('course_id') else None) %}
+              <select class="form-select" id="course_id" name="course_id" required>
+                <option value="">Select course...</option>
+                {% for c in courses %}
+                  <option value="{{ c.id }}" {% if sel_course == c.id %}selected{% endif %}>
+                    {{ c.course_code }} - {{ c.course_name }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label for="exam_name" class="form-label">Examination Name *</label>
+              <input
+                type="text"
+                class="form-control"
+                id="exam_name"
+                name="exam_name"
+                value="{{ exam.exam_name if exam else defaults.get('exam_name', '') }}"
+                required
+              >
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label for="exam_type" class="form-label">Examination Type *</label>
+              {% set sel_type = exam.exam_type if exam else defaults.get('exam_type', 'Viva') %}
+              <select class="form-select" id="exam_type" name="exam_type" required>
+                {% for t in exam_types %}
+                  <option value="{{ t }}" {% if sel_type == t %}selected{% endif %}>{{ t }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label for="duration" class="form-label">Duration (minutes) *</label>
+              <input
+                type="number"
+                class="form-control"
+                id="duration"
+                name="duration"
+                min="5"
+                value="{{ exam.duration if exam else defaults.get('duration', 30) }}"
+                required
+              >
+            </div>
+            <div class="col-md-4">
+              <label for="max_marks" class="form-label">Maximum Marks *</label>
+              <input
+                type="number"
+                step="0.5"
+                class="form-control"
+                id="max_marks"
+                name="max_marks"
+                min="1"
+                value="{{ exam.max_marks if exam else defaults.get('max_marks', 100) }}"
+                required
+              >
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-3">
+              <label for="slot_creation_start" class="form-label">Slot Creation Start *</label>
+              <input
+                type="date"
+                class="form-control"
+                id="slot_creation_start"
+                name="slot_creation_start"
+                value="{{ exam.slot_creation_start.isoformat() if exam else defaults.get('slot_creation_start', '') }}"
+                required
+              >
+            </div>
+            <div class="col-md-3">
+              <label for="slot_creation_end" class="form-label">Slot Creation End *</label>
+              <input
+                type="date"
+                class="form-control"
+                id="slot_creation_end"
+                name="slot_creation_end"
+                value="{{ exam.slot_creation_end.isoformat() if exam else defaults.get('slot_creation_end', '') }}"
+                required
+              >
+            </div>
+            <div class="col-md-3">
+              <label for="slot_booking_start" class="form-label">Slot Booking Start *</label>
+              <input
+                type="date"
+                class="form-control"
+                id="slot_booking_start"
+                name="slot_booking_start"
+                value="{{ exam.slot_booking_start.isoformat() if exam else defaults.get('slot_booking_start', '') }}"
+                required
+              >
+            </div>
+            <div class="col-md-3">
+              <label for="slot_booking_end" class="form-label">Slot Booking End *</label>
+              <input
+                type="date"
+                class="form-control"
+                id="slot_booking_end"
+                name="slot_booking_end"
+                value="{{ exam.slot_booking_end.isoformat() if exam else defaults.get('slot_booking_end', '') }}"
+                required
+              >
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label for="status" class="form-label">Initial / Current Status</label>
+              {% set sel_status = exam.status if exam else defaults.get('status', 'Draft') %}
+              <select class="form-select" id="status" name="status">
+                {% for s in exam_statuses %}
+                  <option value="{{ s }}" {% if sel_status == s %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Assign Approved Examiners</label>
+              <div class="border rounded p-2 bg-light" style="max-height: 130px; overflow-y: auto;">
+                {% for ex in examiners %}
+                  <div class="form-check">
+                    <input
+                      class="form-check-input"
+                      type="checkbox"
+                      name="examiner_ids"
+                      value="{{ ex.id }}"
+                      id="ex_{{ ex.id }}"
+                      {% if ex.id in selected_examiner_ids %}checked{% endif %}
+                    >
+                    <label class="form-check-label small" for="ex_{{ ex.id }}">
+                      {{ ex.full_name }} ({{ ex.department or ex.email }})
+                    </label>
+                  </div>
+                {% else %}
+                  <div class="small text-muted">No approved examiners available yet.</div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label for="instructions" class="form-label">Instructions</label>
+            <textarea class="form-control" id="instructions" name="instructions" rows="2">{{ exam.instructions if exam else defaults.get('instructions', '') }}</textarea>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">{{ 'Save Changes' if exam else 'Create Examination' }}</button>
+            <a href="{{ url_for('admin.examinations') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

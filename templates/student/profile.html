@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Edit Profile | Student{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header">Edit Student Profile</div>
+      <div class="card-body">
+        <form method="POST">
+          <div class="mb-3">
+            <label for="email" class="form-label">Email Address (Read-only)</label>
+            <input type="email" class="form-control" id="email" value="{{ current_user.email }}" disabled>
+          </div>
+          <div class="mb-3">
+            <label for="full_name" class="form-label">Full Name *</label>
+            <input type="text" class="form-control" id="full_name" name="full_name" value="{{ current_user.full_name }}" required>
+          </div>
+          <div class="mb-3">
+            <label for="roll_number" class="form-label">Roll Number</label>
+            <input type="text" class="form-control" id="roll_number" name="roll_number" value="{{ current_user.roll_number or '' }}">
+          </div>
+          <div class="mb-3">
+            <label for="department" class="form-label">Department / Program</label>
+            <input type="text" class="form-control" id="department" name="department" value="{{ current_user.department or '' }}">
+          </div>
+          <div class="mb-3">
+            <label for="contact_details" class="form-label">Contact Details</label>
+            <input type="text" class="form-control" id="contact_details" name="contact_details" value="{{ current_user.contact_details or '' }}">
+          </div>
+          <div class="mb-4">
+            <label for="new_password" class="form-label">New Password (leave blank to keep current)</label>
+            <input type="password" class="form-control" id="new_password" name="new_password" minlength="6" placeholder="Min 6 characters">
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Save Profile</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

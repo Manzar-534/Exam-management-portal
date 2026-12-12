@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Evaluate Student | Examiner{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Rubric Evaluation</span>
+        <span class="small text-muted">Booking #{{ booking.id }}</span>
+      </div>
+      <div class="card-body">
+        <div class="row g-2 bg-light rounded p-3 mb-4 small">
+          <div class="col-md-6"><strong>Student:</strong> {{ booking.student.full_name }} ({{ booking.student.roll_number or booking.student.email }})</div>
+          <div class="col-md-6"><strong>Examination:</strong> {{ exam.exam_name }} ({{ exam.course.course_code }})</div>
+          <div class="col-md-6"><strong>Slot:</strong> {{ booking.slot.date }} {{ booking.slot.start_time.strftime('%H:%M') }} - {{ booking.slot.end_time.strftime('%H:%M') }}</div>
+          <div class="col-md-6"><strong>Maximum Marks:</strong> {{ exam.max_marks }}</div>
+        </div>
+
+        <form method="POST">
+          {% if rubrics %}
+            <h2 class="h6 fw-bold mb-3">Evaluation Rubric Criteria</h2>
+            {% for r in rubrics %}
+              {% set existing = existing_scores.get(r.id) %}
+              <div class="border rounded p-3 mb-3">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                  <div>
+                    <div class="fw-semibold">{{ r.criterion_name }}</div>
+                    <div class="small text-muted">{{ r.description or '' }}</div>
+                  </div>
+                  <span class="badge text-bg-light border text-dark">
+                    Max: {{ r.max_marks }} ({{ r.weightage }}%)
+                  </span>
+                </div>
+                <div class="row g-2">
+                  <div class="col-md-4">
+                    <label for="rubric_{{ r.id }}" class="form-label small mb-1">Marks Awarded *</label>
+                    <input
+                      type="number"
+                      step="0.5"
+                      min="0"
+                      max="{{ r.max_marks }}"
+                      class="form-control form-control-sm"
+                      id="rubric_{{ r.id }}"
+                      name="rubric_{{ r.id }}"
+                      value="{{ existing.marks_awarded if existing else '' }}"
+                      required
+                    >
+                  </div>
+                  <div class="col-md-8">
+                    <label for="comment_{{ r.id }}" class="form-label small mb-1">Criterion Comment (Optional)</label>
+                    <input
+                      type="text"
+                      class="form-control form-control-sm"
+                      id="comment_{{ r.id }}"
+                      name="comment_{{ r.id }}"
+                      value="{{ existing.comment if existing else '' }}"
+                      placeholder="Specific feedback on this criterion"
+                    >
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="alert alert-info small">
+              No rubric criteria are configured for this examination. Enter total marks directly.
+            </div>
+            <div class="mb-3">
+              <label for="total_marks" class="form-label">Total Marks (out of {{ exam.max_marks }}) *</label>
+              <input
+                type="number"
+                step="0.5"
+                min="0"
+                max="{{ exam.max_marks }}"
+                class="form-control"
+                id="total_marks"
+                name="total_marks"
+                value="{{ booking.total_marks if booking.total_marks is not none else '' }}"
+                required
+              >
+            </div>
+          {% endif %}
+
+          <div class="mb-4">
+            <label for="remarks" class="form-label">Overall Remarks &amp; Feedback</label>
+            <textarea
+              class="form-control"
+              id="remarks"
+              name="remarks"
+              rows="3"
+              placeholder="Constructive evaluation remarks for the student..."
+            >{{ booking.remarks or '' }}</textarea>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-success">Submit Marks &amp; Remarks</button>
+            <a href="{{ url_for('examiner.booked_students') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

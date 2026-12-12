@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard | EMP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-0">Student Dashboard</h1>
+    <p class="text-muted small mb-0">Browse examinations, book available slots, and track your results.</p>
+  </div>
+  <a href="{{ url_for('student.examinations') }}" class="btn btn-primary btn-sm">Browse Examinations</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="stat-label">Open Examinations</div>
+      <div class="stat-value">{{ stats.available_exams }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="stat-label">Available Slots</div>
+      <div class="stat-value">{{ stats.available_slots }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="stat-label">Booked Slots</div>
+      <div class="stat-value">{{ stats.booked_slots }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="stat-label">Published Results</div>
+      <div class="stat-value">{{ stats.published_results }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Available Examinations</span>
+        <a href="{{ url_for('student.examinations') }}" class="small text-decoration-none">Search &amp; filter</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Examination</th>
+              <th>Booking Deadline</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for exam in available_exams %}
+            <tr>
+              <td>
+                <div class="fw-semibold">{{ exam.exam_name }}</div>
+                <div class="small text-muted">{{ exam.course.course_code }} &middot; {{ exam.exam_type }}</div>
+              </td>
+              <td class="small">{{ exam.slot_booking_end }}</td>
+              <td class="text-end">
+                <a href="{{ url_for('student.exam_slots', exam_id=exam.id) }}" class="btn btn-sm btn-outline-primary">View Slots</a>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" class="text-center text-muted py-4">No examinations currently open for booking.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Upcoming Booked Schedule</span>
+        <a href="{{ url_for('student.bookings') }}" class="small text-decoration-none">Full history</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Examination</th>
+              <th>Date &amp; Time</th>
+              <th>Examiner</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in upcoming_bookings %}
+            <tr>
+              <td class="fw-semibold">{{ b.examination.exam_name }}</td>
+              <td class="small">{{ b.slot.date }} {{ b.slot.start_time.strftime('%H:%M') }}</td>
+              <td class="small">{{ b.slot.examiner.full_name }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" class="text-center text-muted py-3">No upcoming booked slots.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Recent Published Results</span>
+        <a href="{{ url_for('student.results') }}" class="small text-decoration-none">All results</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Examination</th>
+              <th>Score</th>
+              <th class="text-end">Scorecard</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in published_results %}
+            <tr>
+              <td class="fw-semibold">{{ r.examination.exam_name }}</td>
+              <td><strong>{{ r.total_marks }}</strong> / {{ r.examination.max_marks }}</td>
+              <td class="text-end">
+                <a href="{{ url_for('student.scorecard', booking_id=r.id) }}" class="btn btn-sm btn-outline-success">View</a>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" class="text-center text-muted py-3">No published results yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

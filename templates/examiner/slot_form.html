@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit Slot' if slot else 'Create Slot' }} | Examiner{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header">{{ 'Update Examination Slot' if slot else 'Create Examination Slot' }}</div>
+      <div class="card-body">
+        {% if not slot and not open_exams %}
+          <div class="alert alert-warning mb-3">
+            No assigned examinations currently have Slot Creation open. Ask the Administrator to assign you and open the Slot Creation phase.
+          </div>
+          <a href="{{ url_for('examiner.slots') }}" class="btn btn-outline-secondary">Back to My Slots</a>
+        {% else %}
+          <form method="POST">
+            <div class="mb-3">
+              <label for="exam_id" class="form-label">Examination *</label>
+              {% if slot %}
+                <input type="text" class="form-control" value="{{ slot.examination.exam_name }}" disabled>
+              {% else %}
+                <select class="form-select" id="exam_id" name="exam_id" required>
+                  <option value="">Select examination...</option>
+                  {% for exam in open_exams %}
+                    <option value="{{ exam.id }}" {% if preselected_exam_id == exam.id %}selected{% endif %}>
+                      {{ exam.exam_name }} ({{ exam.course.course_code }} &middot; {{ exam.duration }} mins)
+                    </option>
+                  {% endfor %}
+                </select>
+              {% endif %}
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-4">
+                <label for="date" class="form-label">Date *</label>
+                <input
+                  type="date"
+                  class="form-control"
+                  id="date"
+                  name="date"
+                  value="{{ slot.date.isoformat() if slot else form.get('date', '') }}"
+                  required
+                >
+              </div>
+              <div class="col-md-4">
+                <label for="start_time" class="form-label">Start Time *</label>
+                <input
+                  type="time"
+                  class="form-control"
+                  id="start_time"
+                  name="start_time"
+                  value="{{ slot.start_time.strftime('%H:%M') if slot else form.get('start_time', '') }}"
+                  required
+                >
+              </div>
+              <div class="col-md-4">
+                <label for="end_time" class="form-label">End Time *</label>
+                <input
+                  type="time"
+                  class="form-control"
+                  id="end_time"
+                  name="end_time"
+                  value="{{ slot.end_time.strftime('%H:%M') if slot else form.get('end_time', '') }}"
+                  required
+                >
+              </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+              <div class="col-md-4">
+                <label for="max_capacity" class="form-label">Max Student Capacity *</label>
+                <input
+                  type="number"
+                  class="form-control"
+                  id="max_capacity"
+                  name="max_capacity"
+                  min="1"
+                  max="100"
+                  value="{{ slot.max_capacity if slot else form.get('max_capacity', 5) }}"
+                  required
+                >
+              </div>
+              <div class="col-md-8">
+                <label for="venue" class="form-label">Venue / Meeting Link</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="venue"
+                  name="venue"
+                  value="{{ slot.venue if slot else form.get('venue', '') }}"
+                  placeholder="e.g., Lab 204 or Meet Room A"
+                >
+              </div>
+            </div>
+
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-primary">{{ 'Save Slot' if slot else 'Create Slot' }}</button>
+              <a href="{{ url_for('examiner.slots') }}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

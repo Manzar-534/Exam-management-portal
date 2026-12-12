@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}All Bookings | Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <h1 class="h3 fw-bold mb-0">All Examination Bookings &amp; History</h1>
+  <form method="GET" class="d-flex gap-2">
+    <select name="status" class="form-select form-select-sm">
+      <option value="">All Statuses</option>
+      {% for st in ['Booked', 'Completed', 'Cancelled'] %}
+        <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-sm btn-outline-primary">Filter</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Student</th>
+          <th>Examination</th>
+          <th>Current Slot &amp; Examiner</th>
+          <th>Status / Marks</th>
+          <th>Reschedule Slot</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in bookings %}
+        <tr>
+          <td>#{{ b.id }}</td>
+          <td>
+            <div class="fw-semibold">{{ b.student.full_name }}</div>
+            <div class="small text-muted">{{ b.student.roll_number or b.student.email }}</div>
+          </td>
+          <td>{{ b.examination.exam_name }}</td>
+          <td class="small">
+            <div>Slot #{{ b.slot.id }} &middot; {{ b.slot.date }} {{ b.slot.start_time.strftime('%H:%M') }}</div>
+            <div class="text-muted">Examiner: {{ b.slot.examiner.full_name }}</div>
+          </td>
+          <td>
+            <span class="badge {% if b.status == 'Completed' %}text-bg-success{% elif b.status == 'Booked' %}text-bg-primary{% else %}text-bg-secondary{% endif %}">
+              {{ b.status }}
+            </span>
+            {% if b.total_marks is not none %}
+              <div class="small fw-semibold mt-1">{{ b.total_marks }} / {{ b.examination.max_marks }}</div>
+            {% endif %}
+          </td>
+          <td>
+            {% if b.status == 'Booked' %}
+              {% set options = available_slots_by_exam.get(b.exam_id, []) %}
+              {% if options %}
+                <form method="POST" action="{{ url_for('admin.reschedule_booking', booking_id=b.id) }}" class="d-flex gap-1">
+                  <select name="new_slot_id" class="form-select form-select-sm" required>
+                    <option value="">Select new slot...</option>
+                    {% for s in options %}
+                      {% if s.id != b.slot_id %}
+                        <option value="{{ s.id }}">
+                          #{{ s.id }} | {{ s.date }} {{ s.start_time.strftime('%H:%M') }} ({{ s.examiner.full_name }}, {{ s.available_seats }} left)
+                        </option>
+                      {% endif %}
+                    {% endfor %}
+                  </select>
+                  <button type="submit" class="btn btn-sm btn-outline-warning">Move</button>
+                </form>
+              {% else %}
+                <span class="small text-muted">No other open slots</span>
+              {% endif %}
+            {% else %}
+              <span class="small text-muted">-</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No bookings found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

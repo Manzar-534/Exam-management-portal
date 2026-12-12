@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Published Results | Student{% endblock %}
+
+{% block content %}
+<h1 class="h3 fw-bold mb-3">Published Results &amp; Evaluation Feedback</h1>
+
+{% if unpublished_count > 0 %}
+  <div class="alert alert-info small">
+    You have {{ unpublished_count }} evaluated examination(s) awaiting result publication by the Administrator.
+  </div>
+{% endif %}
+
+{% for b in results %}
+<div class="card mb-4">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <div>
+      <span class="fw-bold">{{ b.examination.exam_name }}</span>
+      <span class="text-muted small">({{ b.examination.course.course_code }})</span>
+    </div>
+    <div class="d-flex gap-2 align-items-center">
+      <span class="badge text-bg-success fs-6">{{ b.total_marks }} / {{ b.examination.max_marks }}</span>
+      <a href="{{ url_for('student.scorecard', booking_id=b.id) }}" class="btn btn-sm btn-outline-primary">View Scorecard</a>
+      <a href="{{ url_for('student.scorecard', booking_id=b.id, download=1) }}" class="btn btn-sm btn-primary">Download</a>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="row g-2 small text-muted mb-3">
+      <div class="col-md-4"><strong>Examiner:</strong> {{ b.slot.examiner.full_name }}</div>
+      <div class="col-md-4"><strong>Exam Date:</strong> {{ b.slot.date }}</div>
+      <div class="col-md-4"><strong>Evaluated On:</strong> {{ b.evaluated_at.strftime('%Y-%m-%d') if b.evaluated_at else '-' }}</div>
+    </div>
+
+    {% if b.evaluation_scores %}
+    <div class="table-responsive mb-3">
+      <table class="table table-sm table-bordered align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Rubric Criterion</th>
+            <th>Marks Awarded</th>
+            <th>Comment</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for sc in b.evaluation_scores %}
+          <tr>
+            <td class="fw-semibold">{{ sc.rubric.criterion_name }}</td>
+            <td>{{ sc.marks_awarded }} / {{ sc.rubric.max_marks }}</td>
+            <td class="small">{{ sc.comment or '-' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    <div class="bg-light rounded p-3 small">
+      <strong>Examiner Remarks:</strong> {{ b.remarks or 'No additional remarks provided.' }}
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="alert alert-light border text-center py-4">
+  No published results are available yet.
+</div>
+{% endfor %}
+{% endblock %}

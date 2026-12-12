@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Scorecard | {{ booking.examination.exam_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 no-print">
+  <a href="{{ url_for('student.results') }}" class="btn btn-outline-secondary btn-sm">Back to Results</a>
+  <a href="{{ url_for('student.scorecard', booking_id=booking.id, download=1) }}" class="btn btn-primary btn-sm">Download Scorecard (.html)</a>
+</div>
+{% include "student/scorecard_content.html" %}
+{% endblock %}

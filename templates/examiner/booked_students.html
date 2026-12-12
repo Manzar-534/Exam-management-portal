@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Booked Students | Examiner{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <h1 class="h3 fw-bold mb-0">Students Booked for My Slots</h1>
+  <form method="GET" class="d-flex gap-2">
+    <select name="slot_id" class="form-select form-select-sm">
+      <option value="">All My Slots</option>
+      {% for s in my_slots %}
+        <option value="{{ s.id }}" {% if selected_slot_id == s.id %}selected{% endif %}>
+          #{{ s.id }} - {{ s.examination.exam_name }} ({{ s.date }} {{ s.start_time.strftime('%H:%M') }})
+        </option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-sm btn-outline-primary">Filter</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Booking ID</th>
+          <th>Student</th>
+          <th>Examination</th>
+          <th>Slot Date &amp; Time</th>
+          <th>Status</th>
+          <th>Score</th>
+          <th class="text-end">Evaluation</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in bookings %}
+        <tr>
+          <td>#{{ b.id }}</td>
+          <td>
+            <div class="fw-semibold">{{ b.student.full_name }}</div>
+            <div class="small text-muted">{{ b.student.roll_number or b.student.email }}</div>
+          </td>
+          <td>{{ b.examination.exam_name }}</td>
+          <td class="small">{{ b.slot.date }} &middot; {{ b.slot.start_time.strftime('%H:%M') }} - {{ b.slot.end_time.strftime('%H:%M') }}</td>
+          <td>
+            <span class="badge {% if b.status == 'Completed' %}text-bg-success{% else %}text-bg-primary{% endif %}">
+              {{ b.status }}
+            </span>
+          </td>
+          <td>
+            {% if b.total_marks is not none %}
+              <strong>{{ b.total_marks }}</strong> / {{ b.examination.max_marks }}
+            {% else %}
+              <span class="text-muted">Pending</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <a href="{{ url_for('examiner.evaluate_student', booking_id=b.id) }}" class="btn btn-sm {% if b.status == 'Completed' %}btn-outline-primary{% else %}btn-success{% endif %}">
+              {{ 'Update Marks' if b.status == 'Completed' else 'Evaluate' }}
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No students have booked your slots yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

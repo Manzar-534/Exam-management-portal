@@ -1,0 +1,57 @@
+<div class="scorecard-box">
+  <div class="text-center border-bottom pb-3 mb-4">
+    <h1 class="h4 fw-bold mb-1">Examination Management Portal</h1>
+    <div class="text-muted small">Official Examination Scorecard</div>
+  </div>
+
+  <div class="row g-3 small mb-4">
+    <div class="col-md-6">
+      <div><strong>Student Name:</strong> {{ booking.student.full_name }}</div>
+      <div><strong>Email:</strong> {{ booking.student.email }}</div>
+      <div><strong>Roll Number:</strong> {{ booking.student.roll_number or '-' }}</div>
+      <div><strong>Department:</strong> {{ booking.student.department or '-' }}</div>
+    </div>
+    <div class="col-md-6">
+      <div><strong>Course:</strong> {{ booking.examination.course.course_code }} - {{ booking.examination.course.course_name }}</div>
+      <div><strong>Examination:</strong> {{ booking.examination.exam_name }} ({{ booking.examination.exam_type }})</div>
+      <div><strong>Examiner:</strong> {{ booking.slot.examiner.full_name }}</div>
+      <div><strong>Slot Date:</strong> {{ booking.slot.date }} ({{ booking.slot.start_time.strftime('%H:%M') }} - {{ booking.slot.end_time.strftime('%H:%M') }})</div>
+    </div>
+  </div>
+
+  {% if booking.evaluation_scores %}
+  <table class="table table-bordered align-middle mb-4">
+    <thead class="table-light">
+      <tr>
+        <th>Criterion</th>
+        <th>Weightage</th>
+        <th>Marks Awarded</th>
+        <th>Comment</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for sc in booking.evaluation_scores %}
+      <tr>
+        <td class="fw-semibold">{{ sc.rubric.criterion_name }}</td>
+        <td>{{ sc.rubric.weightage }}%</td>
+        <td>{{ sc.marks_awarded }} / {{ sc.rubric.max_marks }}</td>
+        <td class="small">{{ sc.comment or '-' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  <div class="d-flex justify-content-between align-items-center bg-light p-3 rounded mb-3">
+    <span class="fw-bold">Total Marks Obtained</span>
+    <span class="h4 fw-bold text-success mb-0">
+      {{ booking.total_marks }} / {{ booking.examination.max_marks }}
+      ({{ '%.1f'|format((booking.total_marks / booking.examination.max_marks) * 100) }}%)
+    </span>
+  </div>
+
+  <div class="small">
+    <strong>Examiner Remarks:</strong>
+    <p class="mt-1 mb-0">{{ booking.remarks or 'No remarks recorded.' }}</p>
+  </div>
+</div>

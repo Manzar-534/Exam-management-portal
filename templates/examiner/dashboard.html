@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Examiner Dashboard | EMP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-0">Examiner Dashboard</h1>
+    <p class="text-muted small mb-0">Manage your examination slots and evaluate booked students.</p>
+  </div>
+  <a href="{{ url_for('examiner.create_slot') }}" class="btn btn-primary btn-sm">+ Create Examination Slot</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="stat-label">Assigned Exams</div>
+      <div class="stat-value">{{ stats.assigned_exams }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="stat-label">Created Slots</div>
+      <div class="stat-value">{{ stats.created_slots }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="stat-label">Students Booked</div>
+      <div class="stat-value">{{ stats.students_booked }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="stat-label">Pending Evaluations</div>
+      <div class="stat-value">{{ stats.pending_evaluations }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header">Assigned Examinations</div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Examination</th>
+              <th>Slot Window</th>
+              <th>Status</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for exam in assigned_exams %}
+            <tr>
+              <td>
+                <div class="fw-semibold">{{ exam.exam_name }}</div>
+                <div class="small text-muted">{{ exam.course.course_code }} &middot; {{ exam.exam_type }}</div>
+              </td>
+              <td class="small">{{ exam.slot_creation_start }} to {{ exam.slot_creation_end }}</td>
+              <td><span class="badge text-bg-primary">{{ exam.status }}</span></td>
+              <td class="text-end">
+                {% if exam.status == 'Slot Creation' %}
+                  <a href="{{ url_for('examiner.create_slot', exam_id=exam.id) }}" class="btn btn-sm btn-outline-primary">Add Slot</a>
+                {% else %}
+                  <span class="small text-muted">Closed</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-center text-muted py-4">No examinations assigned yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Pending Evaluations</span>
+        <a href="{{ url_for('examiner.booked_students') }}" class="small text-decoration-none">View all</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Examination</th>
+              <th>Slot</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in pending_evaluations %}
+            <tr>
+              <td class="fw-semibold">{{ b.student.full_name }}</td>
+              <td>{{ b.examination.exam_name }}</td>
+              <td class="small">{{ b.slot.date }} {{ b.slot.start_time.strftime('%H:%M') }}</td>
+              <td class="text-end">
+                <a href="{{ url_for('examiner.evaluate_student', booking_id=b.id) }}" class="btn btn-sm btn-success">Evaluate</a>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-center text-muted py-4">No pending evaluations.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

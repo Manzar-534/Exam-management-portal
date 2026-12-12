@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Slots - {{ exam.exam_name }} | Student{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 fw-bold mb-0">{{ exam.exam_name }}</h1>
+    <p class="text-muted small mb-0">
+      {{ exam.course.course_code }} - {{ exam.course.course_name }} &middot;
+      {{ exam.exam_type }} &middot; {{ exam.duration }} mins &middot; {{ exam.max_marks }} marks
+    </p>
+  </div>
+  <a href="{{ url_for('student.examinations') }}" class="btn btn-outline-secondary btn-sm">Back to Examinations</a>
+</div>
+
+{% if existing_booking %}
+  <div class="alert alert-info">
+    You already have a <strong>{{ existing_booking.status }}</strong> booking (ID #{{ existing_booking.id }})
+    for this examination on <strong>{{ existing_booking.slot.date }}</strong>
+    ({{ existing_booking.slot.start_time.strftime('%H:%M') }} - {{ existing_booking.slot.end_time.strftime('%H:%M') }}).
+    Duplicate bookings for the same examination are not permitted.
+  </div>
+{% elif not booking_open %}
+  <div class="alert alert-warning">{{ booking_reason }}</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header">Examination Slots</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Slot ID</th>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Examiner</th>
+          <th>Venue / Link</th>
+          <th>Available Seats</th>
+          <th>Status</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for slot in slots %}
+        <tr>
+          <td>#{{ slot.id }}</td>
+          <td class="fw-semibold">{{ slot.date }}</td>
+          <td>{{ slot.start_time.strftime('%H:%M') }} - {{ slot.end_time.strftime('%H:%M') }}</td>
+          <td>{{ slot.examiner.full_name }}</td>
+          <td class="small">{{ slot.venue }}</td>
+          <td>{{ slot.available_seats }} / {{ slot.max_capacity }}</td>
+          <td>
+            <span class="badge {% if slot.status == 'Available' %}text-bg-success{% elif slot.status == 'Full' %}text-bg-warning{% else %}text-bg-secondary{% endif %}">
+              {{ slot.status }}
+            </span>
+          </td>
+          <td class="text-end">
+            {% if booking_open and not existing_booking and slot.status == 'Available' and slot.available_seats > 0 %}
+              <form method="POST" action="{{ url_for('student.book_slot', slot_id=slot.id) }}">
+                <button type="submit" class="btn btn-sm btn-primary">Book Slot</button>
+              </form>
+            {% elif slot.status == 'Full' %}
+              <span class="small text-muted">Full</span>
+            {% else %}
+              <span class="small text-muted">Unavailable</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center text-muted py-4">No slots have been created for this examination yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
