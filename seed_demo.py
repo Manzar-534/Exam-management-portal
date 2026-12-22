@@ -30,7 +30,7 @@ def seed_demo_data():
 
         # 1. Examiners (one approved, one pending)
         ex1 = User(
-            full_name="Dr. Aliya",
+            full_name="Dr. Aliya Khan",
             email="aliya@emp.edu",
             role="examiner",
             contact_details="+91-9876543210",
