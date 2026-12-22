@@ -33,8 +33,8 @@ A role-based Examination Management Portal built with **Flask**, **Jinja2**, **H
 | --- | --- | --- | --- |
 | **Admin** (auto-created) | `admin@emp.edu` | `admin123` | Pre-existing superuser; no Admin self-registration |
 | **Examiner** (from `seed_demo.py`) | `aliya@emp.edu` | `examiner123` | Approved examiner |
-| **Examiner** (from `seed_demo.py`) | `vikran@emp.edu` | `examiner123` | Pending Admin approval |
-| **Student** (from `seed_demo.py`) | `muskan@student.edu` | `student123` | Active student |
+| **Examiner** (from `seed_demo.py`) | `vikram@emp.edu` | `examiner123` | Pending Admin approval |
+| **Student** (from `seed_demo.py`) | `riya@student.edu` | `student123` | Active student |
 | **Student** (from `seed_demo.py`) | `anuj@student.edu` | `student123` | Active student |
 
 ## Database Schema (Programmatic SQLite via SQLAlchemy)
