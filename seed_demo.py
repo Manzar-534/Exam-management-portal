@@ -30,7 +30,7 @@ def seed_demo_data():
 
         # 1. Examiners (one approved, one pending)
         ex1 = User(
-            full_name="Dr. Aliya Khan",
+            full_name="Dr. Aliya",
             email="aliya@emp.edu",
             role="examiner",
             contact_details="+91-9876543210",
@@ -40,8 +40,8 @@ def seed_demo_data():
         ex1.set_password("examiner123")
 
         ex2 = User(
-            full_name="Prof. Vikram Solanki",
-            email="vikran@emp.edu",
+            full_name="Prof. Ahmad",
+            email="ahmad@emp.edu",
             role="examiner",
             contact_details="+91-9876543211",
             department="Data Science",
@@ -51,8 +51,8 @@ def seed_demo_data():
 
         # 2. Students
         st1 = User(
-            full_name="Riya Sharma",
-            email="riya@student.edu",
+            full_name="Aisha",
+            email="aisha@student.edu",
             role="student",
             contact_details="+91-9123456780",
             department="BS Data Science",
@@ -62,8 +62,8 @@ def seed_demo_data():
         st1.set_password("student123")
 
         st2 = User(
-            full_name="Anuj Yadav",
-            email="anuj@student.edu",
+            full_name="Abaan",
+            email="abaan@student.edu",
             role="student",
             contact_details="+91-9123456781",
             department="BS Data Science",
@@ -229,9 +229,9 @@ def seed_demo_data():
         print("Demo data seeded successfully.")
         print("Admin:    admin@emp.edu / admin123")
         print("Examiner: aliya@emp.edu / examiner123 (Approved)")
-        print("Examiner: vikram@emp.edu / examiner123 (Pending Approval)")
-        print("Student:  riya@student.edu / student123")
-        print("Student:  anuj@student.edu / student123")
+        print("Examiner: ahmad@emp.edu / examiner123 (Pending Approval)")
+        print("Student:  aisha@student.edu / student123")
+        print("Student:  abaan@student.edu / student123")
 
 
 if __name__ == "__main__":
